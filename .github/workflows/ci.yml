@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: "1"
+  LC_ALL: C.UTF-8
+
+jobs:
+  test:
+    name: Tests and type check (Node ${{ matrix.node }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22", "24"]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Assert no API credentials are present
+        run: |
+          if [ -n "${OPENAI_API_KEY:-}" ]; then
+            echo "::error::OPENAI_API_KEY is set. This workflow must run without credentials."
+            exit 1
+          fi
+      - name: Install dependencies (no install scripts)
+        run: npm ci --ignore-scripts
+      - name: Run the tests (local mock of the API, no network)
+        run: npm test
+      - name: Type check
+        run: npm run typecheck
+      - name: Assert a clean tree (verifies only, never regenerates or commits)
+        working-directory: .
+        run: |
+          if [ -n "$(git status --porcelain --untracked-files=all)" ]; then
+            echo "::error::The working tree changed during the run."
+            git status
+            git diff --stat
+            exit 1
+          fi
+          if ! git diff --exit-code; then
+            git diff --stat
+            exit 1
+          fi
+
+  docs:
+    name: Documentation links
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Check documentation links and anchors (offline)
+        run: python .github/scripts/check_links.py --self fintech-ai-support-assistant
