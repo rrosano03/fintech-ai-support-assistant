@@ -1,0 +1,15 @@
+{
+  "aviso": "Dados fictícios para demonstração",
+  "cliente": {
+    "nome": "Lucas Andrade",
+    "conta": "ativa desde 03/2025",
+    "cartao": { "final": "4821", "situacao": "ativo", "limiteTotal": "R$ 3.000,00", "limiteDisponivel": "R$ 1.150,00", "vencimentoFatura": "dia 10" }
+  },
+  "baseConhecimento": {
+    "pix": "Pix gratuito para pessoa física. Limite noturno (20h às 6h): R$ 1.000,00. Alteração de limite pelo aplicativo em Pix > Meus limites; aumentos passam por análise de até 48 horas.",
+    "cartao": "Sem anuidade. Segunda via pelo aplicativo em Cartões > Segunda via, prazo de entrega de até 10 dias úteis. Bloqueio temporário em Cartões > Bloquear.",
+    "boletos": "Compensação em até 3 dias úteis.",
+    "senha": "Redefinição pelo aplicativo na tela de login, opção Esqueci minha senha.",
+    "atendimentoHumano": "Chat humano no aplicativo (24 horas) ou telefone 0800 000 0000 (fictício)."
+  }
+}

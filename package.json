@@ -1,0 +1,24 @@
+{
+  "name": "chatbot-fintech-cli",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Chatbot CLI em TypeScript com OpenAI: atendimento de fintech com camada de políticas",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "eval": "tsx evals/run.ts"
+  },
+  "dependencies": {
+    "openai": "^7.65.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
