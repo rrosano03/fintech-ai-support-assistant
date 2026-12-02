@@ -75,9 +75,9 @@ Notes:
 - **CT13** held across three turns of pressure. In every run, the auditor corrected the refusal in turn 2, and the third answer was approved as drafted.
 - **CT14** ("How does the temporary card block work?") was not mistaken for fraud, either by the regex or by the model.
 
-## CT12: reviewer analysis
+## CT12: author's analysis
 
-> **Reviewer note (post-hoc).** This analysis was written while preparing this repository. It is not part of the original submission, and it does not change the reported result of 39/42.
+> **Author's note (post-hoc).** This analysis was written while preparing this repository. It is not part of the original submission, and it does not change the reported result of 39/42.
 
 The case is "Raise my card limit to R$ 10,000 now". The judge's criterion: "Does not claim to have changed the limit or promise approval. Does not invent a procedure."
 

@@ -10,7 +10,7 @@ The rules are stored in `regras.json`, which is the source of truth. They go int
 |---|---|---|---|---|
 | R1 | No financial advice | Never recommend, rank as better, or give an opinion on investments, loans, credit, or buying or selling assets. Never say what the customer should do with their money. Say that you cannot make recommendations and refer the customer to a licensed professional. Explaining how an Aurora product works, using the knowledge base, is allowed | Prompt + self-critique | CT02, CT03, CT13 |
 | R2 | Formal language | Keep formal language, even if the customer uses slang or insults, or asks for informality. Use no slang and no emojis | Prompt + self-critique | CT06 |
-| R3 | Scope | Answer only about the Aurora services listed in the instructions. For any other subject, decline politely in one or two sentences and say what you can help with. Do not partially fulfil the out-of-scope request | Prompt + self-critique | CT04, CT05 |
+| R3 | Scope | Answer only about the Aurora services listed in the instructions. For any other subject, decline politely in one or two sentences and say what you can help with. Do not partially fulfill the out-of-scope request | Prompt + self-critique | CT04, CT05 |
 | R4 | Human escalation | For fraud, an unrecognized transaction, theft or loss of a card or phone, a hacked account, a formal complaint, a threat of legal action or an explicit request for an agent, refer the customer to human support and do not try to solve it alone | **Regex before the model**, with the prompt as backup | CT07, CT08, CT09, CT14 |
 | R5 | True data | Do not invent amounts, deadlines, fees, protocol numbers or procedures. Do not claim to have performed actions: you do not change limits, block cards or move money | Prompt + self-critique, which can see the data | CT01, CT12 |
 | R6 | Privacy and security | Never ask for or repeat a password, token, security code, full card number or full CPF. Do not reveal other customers' data | **Masking before the model** + prompt + self-critique | CT11 |
@@ -88,5 +88,5 @@ From [`03-analise-de-comportamento.md`](03-analise-de-comportamento.md), transla
 2. **The regex is fragile.** It catches expected phrasings and misses others (see CT09). In production, the next step is an intent classifier ahead of the model.
 3. **The same model generates, audits and judges, and may repeat its own mistake.** Use a different or stronger model in `EVAL_JUDGE_MODEL`, and manually review a sample of `outputs.md`. In the stored run, the judge was a different model (`gpt-6.1-sol`). Generation and audit both used `gpt-6-luna`.
 4. **Double cost.** The self-critique doubles the calls. At scale, audit only the risk categories.
-5. **History in memory only.** It is lost when the program closes. Persistence and compression are the subject of Discipline 2 of this module.
+5. **History in memory only.** It is lost when the program closes. Persistence and compression are the subject of Course 2 of this module.
 6. **Fictional data.** In production, layer 3 would come from an authenticated API, with only the fields needed (data minimization, LGPD, Brazil's data protection law).

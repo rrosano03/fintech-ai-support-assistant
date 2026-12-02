@@ -4,3 +4,10 @@ node_modules/
 
 # macOS
 .DS_Store
+
+# Local secrets (keep the example), build and log output
+.env.*
+!.env.example
+coverage/
+dist/
+*.log

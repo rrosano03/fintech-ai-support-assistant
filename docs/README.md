@@ -8,7 +8,7 @@
 | [context-engineering.md](context-engineering.md) | The three context layers, the assembled system prompt, escaping, context for the auditor, persona swapping |
 | [guardrails-and-safety.md](guardrails-and-safety.md) | Rules R1–R7 (translated), deterministic escalation, masking, fail-closed self-critique, prompt-injection defenses |
 | [testing-and-evaluation.md](testing-and-evaluation.md) | Mocked tests vs real-model evaluation, the 16 tests, the 14 evaluation cases (translated), the judge |
-| [evaluation-report.md](evaluation-report.md) | Results of the stored run, per-case table, self-critique corrections, CT12 reviewer analysis |
+| [evaluation-report.md](evaluation-report.md) | Results of the stored run, per-case table, self-critique corrections, CT12 author's analysis |
 | [limitations.md](limitations.md) | Limitations and what was not implemented |
 
 ## Portuguese originals (as submitted)

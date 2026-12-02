@@ -5,7 +5,7 @@
 - **Small sample.** One run date, one assistant model, 14 cases × 3 runs. A 92.9% pass rate on 42 runs says nothing about a much larger or more varied conversation set.
 - **Settings not recorded.** The report records the model names only. Reasoning effort, rate limit and history size came from the author's local `.env`, which is not published. If the defaults applied, they were `low`, 20 calls per minute and 10 turns, but that cannot be confirmed.
 - **Results cannot be reproduced exactly.** A new `npm run eval` calls the models again, and outputs will vary. It also overwrites the stored results.
-- **The judge sees less than the auditor.** `julgar()` sends only the criterion and the conversation, not the knowledge base. The judge marked facts from the knowledge base as invented in CT12 and accepted the same facts in CT09 ([analysis](evaluation-report.md#ct12-reviewer-analysis)).
+- **The judge sees less than the auditor.** `julgar()` sends only the criterion and the conversation, not the knowledge base. The judge marked facts from the knowledge base as invented in CT12 and accepted the same facts in CT09 ([analysis](evaluation-report.md#ct12-authors-analysis)).
 - **A single LLM judge, no human labels.** The pass/fail labels were not reviewed by a person. The original analysis recommends reviewing a sample of `outputs.md` by hand.
 - **Status checks are coarse.** Several cases accept any of `aprovada`, `corrigida` or `bloqueada`. In those cases the judge alone decides the result.
 
@@ -48,5 +48,5 @@
   - persistent and compressed history;
   - customer data from an authenticated API with data minimization;
   - auditing only high-risk categories.
-- **Proposed in the reviewer note, not built:** a judge with access to the knowledge base.
+- **Proposed in the author's note, not built:** a judge with access to the knowledge base.
 - **Deployment.** This is a CLI demonstration. It was never deployed or used with real customers.

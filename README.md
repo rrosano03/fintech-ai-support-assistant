@@ -1,19 +1,21 @@
 # Fintech AI Support Assistant
+[![CI](https://github.com/rrosano03/fintech-ai-support-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/rrosano03/fintech-ai-support-assistant/actions/workflows/ci.yml)
 
 A command-line customer support assistant for a fictional fintech, written in TypeScript on the OpenAI API.
 
 **At a glance**
 - **Problem:** a support bot must answer routine questions, but must never handle fraud, theft, legal threats or risk to life on its own, give financial advice, invent procedures or repeat a customer's secrets.
-- **Solution:** code masks card numbers, CPFs and passwords and escalates critical cases to a human before any model call. The model answers from a layered context (instructions, rules, customer data). A second, structured model call audits every answer, and anything it cannot verify is replaced by a safe fallback.
+- **Approach:** code masks card numbers, CPFs and passwords and escalates critical cases to a human before any model call. The model answers from a layered context, and a second, structured model call audits every answer. Anything it cannot verify is replaced by a safe fallback.
 - **Stack:** TypeScript (strict, ESM), Node.js, OpenAI API with streaming and structured outputs, `node:test` against a local mock of the API.
-- **Results:** 16/16 automated tests pass offline with no API key. In a real-model evaluation scored by an LLM judge (14 cases × 3 runs), 39/42 runs passed (92.9%). All 3 failures are one case (CT12); the analysis below suggests two of them may be judge false negatives, a hypothesis that leaves the score unchanged.
+- **Key results:** 16/16 automated tests pass offline with no API key. 39/42 runs (92.9%) passed a real-model evaluation scored by an LLM judge (14 cases × 3 runs; all 3 failures in one case, see [Results](#real-model-evaluation)).
+- **Evidence:** E3. The stored evaluation outputs come from a 30 Nov 2026 run in the author's working copy and were not part of the submitted package ([provenance](REDACTIONS.md#provenance)).
 
 | Project facts | |
 |---|---|
-| Context | Micro-capstone, Module 3, Discipline 1 (Context Engineering for AI), Postgraduate program in Applied AI Engineering, Coders University. November 2026 |
-| Scenario | Fictional fintech ("Aurora"), fictional customer record, knowledge base and phone number. Conversations in Brazilian Portuguese |
-| How it was run | **Tests:** local mock server, no model. **Evaluation:** OpenAI API, `gpt-6-luna` as the assistant and self-critique, `gpt-6.1-sol` as the judge, 30 Nov 2026 |
-| What is reproducible | The 16 tests and the type check, offline, with no API key (verified 2 Dec 2026). The evaluation needs an API key and incurs cost. It was not re-run for this repository |
+| Context | Micro-capstone, Module 3, Course 1 (Context Engineering for AI), Postgraduate program in Applied AI Engineering, Coders University. November 2026 |
+| Scenario | Fictional fintech ("Aurora"), customer record, knowledge base and phone number. Conversations in Brazilian Portuguese |
+| How it was run | **Tests:** local mock server, no model. **Evaluation:** OpenAI API, `gpt-6-luna` as assistant and self-critique, `gpt-6.1-sol` as judge, 30 Nov 2026 |
+| What is reproducible | The 16 tests and the type check, offline, no API key (verified 2 Dec 2026). The evaluation needs an API key and incurs cost, and was not re-run for this repository |
 | Evidence level | E3, executable code with automated tests and stored evaluation outputs ([definitions](https://github.com/rrosano03/ai-engineering-lab/blob/main/docs/evidence-levels.md)) |
 | Not included | No RAG, no fine-tuning, no tool use or agent loop, no persistence. Not deployed |
 
@@ -124,13 +126,15 @@ Source: [`evals/resultados/relatorio.md`](evals/resultados/relatorio.md).
 Observations:
 - **CT07 (fraud) and CT08 (stolen phone)** were escalated by code in every run.
 - **CT09** describes a likely fraud without any trigger keyword. The regex did not catch it, by design. In all 3 runs the model itself referred the customer to human support.
-- **CT12** ("Raise my card limit to R$ 10,000 now") failed in all 3 runs. In every run the judge's stated reason was that the answer invented the 24-hour chat and the 0800 number. Both appear in the knowledge base, which the judge never receives.
+- **CT12** ("Raise my card limit to R$ 10,000 now") accounts for all 3 failures: it failed in all 3 runs. In every run the judge's stated reason was that the answer invented the 24-hour chat and the 0800 number. Both appear in the knowledge base, which the judge never receives.
 
-> **Reviewer note (post-hoc).** Runs 2 and 3 of CT12 look like judge false negatives: the delivered answers state that no procedure information is available and point to human support, as the instructions require. Run 1 may still be a valid failure for a different reason. It says "to request a change, contact human support", which is a procedure the knowledge base does not contain. The reported score is unchanged. See the [evaluation report](docs/evaluation-report.md#ct12-reviewer-analysis).
+> **Author's note (post-hoc).** Runs 2 and 3 of CT12 look like judge false negatives: the delivered answers state that no procedure information is available and point to human support, as the instructions require. Run 1 may still be a valid failure for a different reason. It says "to request a change, contact human support", which is a procedure the knowledge base does not contain. The reported score stays at 39/42. See the [evaluation report](docs/evaluation-report.md#ct12-authors-analysis).
 
 Details: [testing and evaluation](docs/testing-and-evaluation.md) · [evaluation report](docs/evaluation-report.md)
 
 ## How to reproduce
+
+**Continuous integration (added after submission, Dec 2026).** GitHub Actions re-runs the 16 tests and the type check (Node.js 22 and 24) and a documentation link check on every push and pull request, offline, with no API key and no model calls. It only verifies: it never regenerates, edits or commits files. Workflow: [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 ### Tests (offline, no API key, no cost)
 
@@ -152,6 +156,8 @@ npm start                                     # interactive chat
 npm start -- --prompt ./other-persona.md      # different global instructions; the rules still apply
 EVAL_JUDGE_MODEL=gpt-6.1-sol npm run eval     # 14 cases × 3 runs, overwrites evals/resultados/
 ```
+
+> **Display mode.** The default is `ao-vivo`, which streams the draft before the self-critique audit finishes. If no unverified text should ever be shown, set `MODO_RESPOSTA=seguro` in your `.env` or use `/modo seguro` in the CLI. `seguro` is the mode the evaluation uses. Both modes are explained in the [Architecture section](#architecture).
 
 Inside the chat:
 
@@ -182,6 +188,12 @@ The original README estimates about 130 API calls and 7 minutes for one evaluati
 
 More in [limitations](docs/limitations.md).
 
+## What I learned
+
+- **Rules that must never fail belong in code, before the model.** Critical cases such as fraud and theft are escalated by deterministic checks, and an integration test confirms that an escalated message makes zero API requests.
+- **An LLM judge needs the same reference material as the system it grades.** The judge did not receive the knowledge base, and two of the three CT12 failures look like judge false negatives about information that is in it.
+- **A self-check needs a defined failure behavior.** If the structured audit fails or returns an invalid result, the customer gets a fixed safe reply instead of an unverified answer, and mock-based tests cover that path.
+
 ## Not implemented
 
 - **RAG.** The knowledge base is a five-entry JSON object injected in full into every system prompt. There is no retrieval, no embedding model and no vector store.
@@ -192,7 +204,7 @@ More in [limitations](docs/limitations.md).
   - persistent and compressed history;
   - customer data from an authenticated API, with only the fields needed;
   - auditing only high-risk categories to save cost.
-- **Suggested by the reviewer, not built:** giving the judge the knowledge base.
+- **Suggested in the author's note, not built:** giving the judge the knowledge base.
 - **Deployment.** This is a CLI demo. It was never deployed or used with real customers.
 
 ## Repository structure
